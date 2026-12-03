@@ -1,12 +1,28 @@
 name: Tests
 on: [push, pull_request]
+# Runners: the self-hosted `build` Mac by default; set the repository variable USE_HOSTED_RUNNERS=true
+# to go back to GitHub-hosted runners.
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    # Self-hosted `build` Mac unless USE_HOSTED_RUNNERS == 'true'; fork PRs never run there.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         with:
           python-version: '3.11'
+      # actions/setup-python cannot install into /Library/Frameworks on the self-hosted Mac: use a uv venv.
+      - uses: astral-sh/setup-uv@v6
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        with:
+          enable-cache: false
+      - name: Python 3.11 venv (self-hosted)
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        run: |
+          uv venv --seed --python '3.11' "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
       - run: pip install requests beautifulsoup4
       - run: python -m unittest discover -s tests
