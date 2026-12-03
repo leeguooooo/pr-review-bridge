@@ -10,7 +10,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: vars.USE_HOSTED_RUNNERS == 'true'
         with:
           python-version: '3.11'
+      # actions/setup-python cannot install into /Library/Frameworks on the self-hosted Mac: use a uv venv.
+      - uses: astral-sh/setup-uv@v6
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        with:
+          enable-cache: false
+      - name: Python 3.11 venv (self-hosted)
+        if: vars.USE_HOSTED_RUNNERS != 'true'
+        run: |
+          uv venv --seed --python '3.11' "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/venv" >> "$GITHUB_ENV"
       - run: pip install requests beautifulsoup4
       - run: python -m unittest discover -s tests
