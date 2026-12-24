@@ -4,6 +4,10 @@ A Gogs review service that spends model calls only when there is work worth revi
 
 Authors declare `none`, `spark`, or `deep` in the PR body. The service verifies webhook signatures, waits for a stable revision, reviews a pinned checkout, and publishes findings with private author notifications. Equivalent source reviews share a disk cache. Closed, merged and replaced revisions cancel work.
 
+**For authors** · Put one of the following lines in your PR description. Choose the scope that matches the change and replace the example explanation with your own.
+
+**For maintainers** · See [service setup](#start) and [review boundaries](#boundaries) before connecting a repository.
+
 ```text
 [review:none] Documentation only; runtime behavior is unchanged
 [review:spark] Local validation change
